@@ -126,6 +126,8 @@ php artisan vendor:publish --tag=bkpsdm-assets
 php artisan vendor:publish --tag=bkpsdm-views
 ```
 
+> **Kompatibilitas Laravel:** rilis **v1.1.0+** menerima `illuminate/support ^10|^11|^12|^13`, jadi bisa dipakai di Laravel 13 (`composer require bkpsdm/ui-kit:^1.1`). Rilis **v1.0.1** hanya sampai Laravel 12. PHP minimum paket tetap 8.1; Laravel 13 sendiri membutuhkan PHP 8.3+.
+
 > Ganti `"name": "bkpsdm/ui-kit"` di `composer.json` dengan namespace vendor Anda sebelum submit.
 
 ## Publikasi ke npm (Nuxt / Vue / React)
