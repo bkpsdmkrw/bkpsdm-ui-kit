@@ -11,3 +11,8 @@ npm-debug.log*
 .DS_Store
 .idea/
 .vscode/
+
+# Rust & Svelte build artifacts
+target/
+Cargo.lock
+packages/svelte/.svelte-kit/

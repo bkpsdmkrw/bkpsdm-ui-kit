@@ -1,0 +1,29 @@
+[package]
+name = "bkpsdm-ui-kit"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+readme = "README.md"
+description = "Helper Rust untuk BKPSDM UI Kit pada Laravel Rust + Inertia (Svelte 5): ikon SVG bersama, dark mode SSR via cookie, flash toast, dan shared props Inertia."
+repository = "https://github.com/bkpsdmkrw/bkpsdm-ui-kit"
+keywords = ["laravel", "laravel-rust", "inertia", "svelte", "ui-kit"]
+categories = ["web-programming"]
+include = [
+  "src/**/*.rs",
+  "data/**/*",
+  "Cargo.toml",
+  "README.md",
+]
+
+[features]
+default = ["serde"]
+serde = ["dep:serde", "dep:serde_json"]
+embed-assets = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+
+[package.metadata.docs.rs]
+all-features = true

@@ -910,14 +910,183 @@ sb.addEventListener('bk:searchbar-select', function (e) {
 │   ├── css/ui-kit.css          # design system (token IDDS + semua komponen)
 │   └── js/
 │       ├── ui-kit.js           # interaksi inti (ikon, tema, modal, toast…)
+│       ├── charts.js           # grafik data-attribute
 │       └── dashboard.js        # grafik Chart.js 4 (opsional, tema-adaptif)
+├── packages/
+│   ├── vue/                    # @bkpsdm/ui-kit-vue (Vue 3 / Nuxt)
+│   ├── svelte/                 # @bkpsdm/ui-kit-svelte (Svelte 5 + Inertia)
+│   └── rust/                   # bkpsdm-ui-kit (helper Laravel Rust)
+├── templates/
+│   └── laravel-rust-svelte/    # starter Laravel Rust + Inertia (Svelte 5)
 ├── resources/views/components/ # komponen Blade starter (paket Composer)
 ├── src/BkpsdmUiKitServiceProvider.php
+├── Cargo.toml                  # Cargo workspace untuk packages/rust
 ├── composer.json               # untuk publish ke Packagist
+├── package.json                # paket npm inti (@bkpsdm/ui-kit)
 ├── index.html                  # demo dashboard analitik
-├── components.html             # pustaka 46 komponen + contoh kode
+├── components.html             # pustaka komponen + contoh kode
 ├── dokumentasi.html            # halaman ini
 └── README.md`,
+
+    'laravel-rust-svelte-install':
+`# 1) Pasang paket frontend Svelte 5 + Inertia
+npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-svelte @inertiajs/svelte svelte
+npm install -D @sveltejs/vite-plugin-svelte laravel-vite-plugin vite
+
+# Opsional: untuk <BkChart>
+npm install chart.js
+
+// 2) vite.config.ts
+import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+
+export default defineConfig({
+  plugins: [
+    laravel({
+      input: ['resources/js/app.ts'],
+      ssr: 'resources/js/ssr.ts',
+      refresh: true,
+    }),
+    svelte(),
+  ],
+});`,
+
+    'laravel-rust-svelte-app':
+`// resources/js/app.ts (client entry Svelte 5)
+import '@bkpsdm/ui-kit/css';
+import { createInertiaApp, router } from '@inertiajs/svelte';
+import { mount } from 'svelte';
+import { inertiaProgressConfig, setupBkInertia, type BkThemePref } from '@bkpsdm/ui-kit-svelte';
+
+const initialTheme = document.documentElement.getAttribute('data-theme-pref') as BkThemePref | null;
+setupBkInertia(router, { initialTheme, themeCookie: true });
+
+createInertiaApp({
+  resolve: (name) => {
+    const pages = import.meta.glob('./pages/**/*.svelte', { eager: true });
+    return pages[\`./pages/\${name}.svelte\`];
+  },
+  setup({ el, App, props }) {
+    mount(App, { target: el, props });
+  },
+  progress: inertiaProgressConfig,
+});
+
+// resources/js/ssr.ts (opsional untuk SSR Node)
+import { createInertiaApp } from '@inertiajs/svelte';
+import createServer from '@inertiajs/svelte/server';
+import { render } from 'svelte/server';
+
+createServer((page) =>
+  createInertiaApp({
+    page,
+    resolve: (name) => {
+      const pages = import.meta.glob('./pages/**/*.svelte', { eager: true });
+      return pages[\`./pages/\${name}.svelte\`];
+    },
+    setup({ App, props }) {
+      return render(App, { props });
+    },
+  }),
+);`,
+
+    'laravel-rust-backend':
+`# Cargo.toml
+[dependencies]
+bkpsdm-ui-kit = { path = "../ui-kit/packages/rust" }
+
+// Middleware Inertia (HandleInertiaRequests)
+use bkpsdm_ui_kit::{FlashBag, UiKitSharedProps, ThemePref, theme_set_cookie};
+use laravel::http::Request;
+use laravel::inertia::{self, Props, props};
+
+pub struct HandleInertiaRequests;
+
+impl inertia::Middleware for HandleInertiaRequests {
+    async fn share(&self, request: &Request) -> laravel::Result<Props> {
+        let ui_kit = UiKitSharedProps::from_cookie_header(request.header("cookie"))
+            .with_flash(FlashBag::new());
+
+        Ok(props! {
+            ui_kit => ui_kit,
+        })
+    }
+}`,
+
+    'laravel-rust-template':
+`<!-- resources/views/app.html -->
+<!DOCTYPE html>
+<html lang="id"{% if page.props.ui_kit %} {{ page.props.ui_kit.theme.html_attrs | safe }}{% endif %}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  {{ vite("resources/js/app.ts", "resources/js/pages/" ~ page.component ~ ".svelte") }}
+  {{ inertia_head }}
+</head>
+<body>
+  {{ inertia }}
+</body>
+</html>`,
+
+    'laravel-rust-layout':
+`<!-- resources/js/layouts/AdminLayout.svelte -->
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { page } from '@inertiajs/svelte';
+  import {
+    BkAppShell, BkLink, BkIcon, BkThemeToggle, BkToastHost, extractFlash,
+  } from '@bkpsdm/ui-kit-svelte';
+
+  let { title = 'Dashboard', children }: { title?: string; children?: Snippet } = $props();
+  const flash = $derived(extractFlash($page.props as Record<string, unknown>));
+</script>
+
+<BkAppShell {title} brandTitle="BKPSDM" brandSub="Laravel Rust + Inertia">
+  {#snippet sidebar()}
+    <div class="bk-nav-group">
+      <div class="bk-nav-group-title">Utama</div>
+      <BkLink class="bk-nav-link" href="/dashboard" active={$page.url.startsWith('/dashboard')}>
+        <BkIcon name="home" /><span class="bk-nav-label">Dashboard</span>
+      </BkLink>
+    </div>
+  {/snippet}
+  {#snippet topbarRight()}
+    <BkThemeToggle cookie={true} />
+  {/snippet}
+  {@render children?.()}
+</BkAppShell>
+
+<BkToastHost {flash} />`,
+
+    'laravel-rust-form':
+`<!-- resources/js/pages/Pegawai/Form.svelte -->
+<script lang="ts">
+  import { useForm } from '@inertiajs/svelte';
+  import { BkButton, BkField, BkInput, BkSelectSearch, BkSwitch } from '@bkpsdm/ui-kit-svelte';
+
+  const form = useForm({ nip: '', nama: '', unit_kerja: '', aktif: true });
+  function submit(e: SubmitEvent) {
+    e.preventDefault();
+    $form.post('/pegawai');
+  }
+</script>
+
+<form class="bk-flex-col bk-gap-4" onsubmit={submit}>
+  <BkField label="NIP" error={$form.errors.nip} required>
+    <BkInput bind:value={$form.nip} invalid={Boolean($form.errors.nip)} icon="id-card" />
+  </BkField>
+  <BkField label="Nama" error={$form.errors.nama} required>
+    <BkInput bind:value={$form.nama} invalid={Boolean($form.errors.nama)} icon="user" />
+  </BkField>
+  <BkField label="Unit Kerja" error={$form.errors.unit_kerja}>
+    <BkSelectSearch bind:value={$form.unit_kerja} options={[{ value: 'bkpsdm', label: 'BKPSDM' }]} />
+  </BkField>
+  <BkSwitch bind:checked={$form.aktif} label="Aktif" success />
+  <BkButton nativeType="submit" loading={$form.processing} icon="save">Simpan</BkButton>
+</form>`,
 
     'laravel-manual':
 `# 1) Salin aset ke folder public/
@@ -1236,13 +1405,13 @@ export default defineNuxtConfig({
 
 <BkIcon name="graduation" />
 
-<!-- 36 komponen tersedia:
+<!-- 37 komponen tersedia:
      Dasar     : BkButton, BkBadge, BkAlert, BkCard, BkIcon
      Formulir  : BkField, BkInput, BkTextarea, BkSelect, BkSelectSearch,
                  BkCheckbox, BkRadio, BkSwitch, BkOtp
      Display   : BkAvatar, BkChip, BkProgress, BkSpinner, BkSkeleton, BkEmpty,
                  BkList, BkListItem, BkTimeline, BkTimelineItem
-     Data      : BkStatCard, BkSteps
+     Data      : BkStatCard, BkSteps, BkChart
      Navigasi  : BkTabs, BkBreadcrumb, BkPagination
      Overlay   : BkModal, BkDrawer, BkDropdown, BkDropdownItem, BkTooltip,
                  BkAccordion, BkAccordionItem

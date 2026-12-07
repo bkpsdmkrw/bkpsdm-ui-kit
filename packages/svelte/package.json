@@ -1,0 +1,86 @@
+{
+  "name": "@bkpsdm/ui-kit-svelte",
+  "version": "1.0.0",
+  "description": "Komponen Svelte 5 & Inertia.js untuk BKPSDM UI Kit (Laravel Rust & Laravel PHP). Selaras INA Digital Design System.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "svelte",
+    "svelte-5",
+    "inertia",
+    "inertiajs",
+    "laravel-rust",
+    "laravel",
+    "rust",
+    "ui-kit",
+    "design-system",
+    "ina-digital",
+    "bkpsdm",
+    "components"
+  ],
+  "svelte": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./inertia": {
+      "types": "./dist/inertia.d.ts",
+      "svelte": "./dist/inertia.js",
+      "default": "./dist/inertia.js"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.svelte.d.ts",
+      "svelte": "./dist/components/*.svelte"
+    },
+    "./components/*.svelte": {
+      "types": "./dist/components/*.svelte.d.ts",
+      "svelte": "./dist/components/*.svelte"
+    }
+  },
+  "files": [
+    "dist/",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@bkpsdm/ui-kit": "^1.0.0"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0",
+    "@inertiajs/svelte": "^2.0.0 || ^3.0.0",
+    "chart.js": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@inertiajs/svelte": {
+      "optional": true
+    },
+    "chart.js": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^3.0.3",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "typescript": "^6.0.0",
+    "vite": "^6.0.0"
+  },
+  "scripts": {
+    "build": "svelte-package -i src/lib -o dist",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test:ssr": "node scripts/test-ssr.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bkpsdmkrw/bkpsdm-ui-kit.git",
+    "directory": "packages/svelte"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

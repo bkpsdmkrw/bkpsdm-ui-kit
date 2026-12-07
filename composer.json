@@ -1,6 +1,6 @@
 {
     "name": "bkpsdm/ui-kit",
-    "description": "BKPSDM UI Kit — design system admin theme untuk Laravel (Blade) & Nuxt, selaras INA Digital Design System. Framework-agnostic: CSS custom properties + vanilla JS, tanpa dependensi build.",
+    "description": "BKPSDM UI Kit — design system admin theme untuk Laravel Blade, Laravel Rust + Inertia (Svelte 5), dan Nuxt/Vue, selaras INA Digital Design System. Framework-agnostic: CSS custom properties + vanilla JS, tanpa dependensi build.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -14,7 +14,11 @@
         "admin",
         "dashboard",
         "blade",
-        "bkpsdm"
+        "bkpsdm",
+        "laravel-rust",
+        "rust",
+        "svelte",
+        "inertia"
     ],
     "require": {
         "php": "^8.1",

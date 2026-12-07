@@ -1,6 +1,6 @@
-# BKPSDM UI Kit v1.0
+# BKPSDM UI Kit v1.1
 
-Design system & admin theme untuk aplikasi **BKPSDM** (Badan Kepegawaian & Pengembangan SDM), agar seluruh aplikasi memiliki ciri khas yang sama — baik yang dibangun dengan **Laravel monolith (Blade)** maupun **Nuxt.js (Vue)**.
+Design system & admin theme untuk aplikasi **BKPSDM** (Badan Kepegawaian & Pengembangan SDM), agar seluruh aplikasi memiliki ciri khas yang sama — baik yang dibangun dengan **Laravel Rust + Inertia (Svelte 5)**, **Laravel monolith (Blade)**, maupun **Nuxt.js (Vue)**.
 
 ## Struktur
 
@@ -8,7 +8,7 @@ Design system & admin theme untuk aplikasi **BKPSDM** (Badan Kepegawaian & Penge
 ui-kit/
 ├── index.html            # Demo Dashboard Analitik (grafik lengkap)
 ├── components.html       # Pustaka Komponen (menu pohon + contoh kode tiap komponen)
-├── dokumentasi.html      # Panduan instalasi Laravel & Nuxt + publikasi Packagist
+├── dokumentasi.html      # Panduan instalasi Laravel, Laravel Rust (Svelte), Nuxt & Packagist
 ├── form.html             # Contoh: Formulir wizard multi-tahap
 ├── table.html            # Contoh: Tabel data (filter, bulk action, pagination)
 ├── profile.html          # Contoh: Profil pengguna + radar kompetensi
@@ -19,14 +19,20 @@ ui-kit/
 ├── register.html         # Contoh: Registrasi akun
 ├── forgot-password.html  # Contoh: Lupa / reset kata sandi
 ├── 404.html              # Contoh: Halaman error
+├── Cargo.toml            # Workspace Cargo untuk crate Rust pendamping
 ├── composer.json         # Paket Composer (siap publikasi ke Packagist)
-├── package.json          # Paket npm (siap publikasi untuk Nuxt/Vue/React)
+├── package.json          # Paket npm inti (@bkpsdm/ui-kit)
 ├── LICENSE               # Lisensi MIT
 ├── .gitignore
-├── scripts/build.mjs     # Build dist/ untuk npm
-├── dist/                 # Hasil build npm (CSS, JS, ESM, icons.json)
-├── src/                  # Service provider Laravel
-├── packages/vue/         # Paket @bkpsdm/ui-kit-vue (komponen Vue 3/Nuxt)
+├── scripts/build.mjs     # Build dist/ untuk npm & sinkronisasi aset ke packages/rust
+├── dist/                 # Hasil build npm (CSS, JS, ESM, d.ts, icons.json)
+├── src/                  # Service provider Laravel (PHP)
+├── packages/
+│   ├── vue/              # Paket @bkpsdm/ui-kit-vue (komponen Vue 3/Nuxt)
+│   ├── svelte/           # Paket @bkpsdm/ui-kit-svelte (komponen Svelte 5 + Inertia)
+│   └── rust/             # Crate bkpsdm-ui-kit (ikon, dark mode cookie, shared props Inertia)
+├── templates/
+│   └── laravel-rust-svelte/  # Starter template Laravel Rust + Inertia (Svelte 5)
 ├── resources/views/components/  # Komponen Blade starter (<x-bk::...>)
 ├── assets/
 │   ├── css/ui-kit.css    # Design system: tokens + seluruh komponen
@@ -130,7 +136,7 @@ php artisan vendor:publish --tag=bkpsdm-views
 
 > Ganti `"name": "bkpsdm/ui-kit"` di `composer.json` dengan namespace vendor Anda sebelum submit.
 
-## Publikasi ke npm (Nuxt / Vue / React)
+## Publikasi ke npm (Nuxt / Vue / React / Svelte)
 
 Paket yang sama juga tersedia untuk frontend lewat **npm** — satu repo, dua registry, satu sumber kebenaran (tag SemVer yang sama).
 
@@ -204,6 +210,106 @@ export default defineNuxtPlugin((nuxtApp) => nuxtApp.vueApp.use(BkUiKit))
 ```
 
 Komponen (**37**): **Dasar** (BkButton, BkBadge, BkAlert, BkCard, BkIcon) · **Formulir** (BkField, BkInput, BkTextarea, BkSelect, BkSelectSearch, BkCheckbox, BkRadio, BkSwitch, BkOtp) · **Display** (BkAvatar, BkChip, BkProgress, BkSpinner, BkSkeleton, BkEmpty, BkList, BkListItem, BkTimeline, BkTimelineItem) · **Data** (BkStatCard, BkSteps, **BkChart**) · **Navigasi** (BkTabs, BkBreadcrumb, BkPagination) · **Overlay** (BkModal, BkDrawer, BkDropdown, BkDropdownItem, BkTooltip, BkAccordion, BkAccordionItem).
+
+## Publikasi crate Rust
+
+Crate `bkpsdm-ui-kit` (di `packages/rust/`) didaftarkan ke **crates.io** maupun **Git** dari repo yang sama:
+
+```bash
+cargo test --all-features
+cargo package -p bkpsdm-ui-kit           # cek isi paket (src, data, README)
+cargo publish -p bkpsdm-ui-kit           # ke crates.io
+```
+
+Aset `packages/rust/data/*` dan `src/icons_data.rs` dihasilkan oleh `npm run build`,
+jadi jalankan build npm sebelum `cargo publish` agar ikon & CSS terbaru ikut ter-package.
+Alternatif tanpa crates.io: `bkpsdm-ui-kit = { git = "https://github.com/bkpsdmkrw/bkpsdm-ui-kit", branch = "main" }`.
+
+## Wrapper Svelte 5 / Inertia — `@bkpsdm/ui-kit-svelte`
+
+Paket komponen **Svelte 5 (Runes) + Inertia.js** siap pakai di `packages/svelte/` (41 komponen: seluruh 37 komponen inti + `BkLink`, `BkToastHost`, `BkThemeToggle`, `BkAppShell`, serta helper `setupBkInertia`, `extractFlash`, `toast`, dan `themeState`).
+
+```bash
+npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-svelte @inertiajs/svelte svelte
+```
+
+```ts
+// resources/js/app.ts
+import '@bkpsdm/ui-kit/css'
+import { createInertiaApp, router } from '@inertiajs/svelte'
+import { mount } from 'svelte'
+import { inertiaProgressConfig, setupBkInertia } from '@bkpsdm/ui-kit-svelte'
+
+setupBkInertia(router, { themeCookie: true })
+
+createInertiaApp({
+  resolve: (name) => {
+    const pages = import.meta.glob('./pages/**/*.svelte', { eager: true })
+    return pages[`./pages/${name}.svelte`]
+  },
+  setup({ el, App, props }) {
+    mount(App, { target: el, props })
+  },
+  progress: inertiaProgressConfig,
+})
+```
+
+Lihat panduan & starter lengkap di [`packages/svelte/README.md`](packages/svelte/README.md) dan [`templates/laravel-rust-svelte/`](templates/laravel-rust-svelte/).
+
+---
+
+## Integrasi ke Laravel Rust + Inertia (Svelte 5)
+
+Untuk backend **Laravel Rust** (`laravel/rust-framework`) yang memakai `resources/views/app.html` dan `inertia::Middleware`:
+
+1. **Tambahkan crate pendamping** `bkpsdm-ui-kit` di `Cargo.toml` proyek Laravel Rust Anda:
+
+```toml
+[dependencies]
+bkpsdm-ui-kit = { path = "../ui-kit/packages/rust" }
+```
+
+2. **Bagikan shared props Inertia** (`theme`, `flash`, `brand`) dari middleware `HandleInertiaRequests`:
+
+```rust
+use bkpsdm_ui_kit::{FlashBag, UiKitSharedProps};
+use laravel::http::Request;
+use laravel::inertia::{self, Props, props};
+
+pub struct HandleInertiaRequests;
+
+impl inertia::Middleware for HandleInertiaRequests {
+    async fn share(&self, request: &Request) -> laravel::Result<Props> {
+        let ui_kit = UiKitSharedProps::from_cookie_header(request.header("cookie"))
+            .with_flash(FlashBag::new());
+
+        Ok(props! {
+            ui_kit => ui_kit,
+        })
+    }
+}
+```
+
+3. **Root template** `resources/views/app.html` (membaca `page.props.ui_kit.theme.html_attrs` + anti-FOUC inline script agar SSR/first-paint bebas kedip):
+
+```html
+<!DOCTYPE html>
+<html lang="id"{% if page.props.ui_kit %} {{ page.props.ui_kit.theme.html_attrs | safe }}{% endif %}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  {{ vite("resources/js/app.ts", "resources/js/pages/" ~ page.component ~ ".svelte") }}
+  {{ inertia_head }}
+</head>
+<body>
+  {{ inertia }}
+</body>
+</html>
+```
+
+4. **Layout, Flash Toast & SSR** — gunakan `<BkAppShell>`, `<BkThemeToggle>`, dan `<BkToastHost {flash} />` di `AdminLayout.svelte`, serta `svelte/server` (`render`) di `resources/js/ssr.ts`. Template siap salin tersedia di [`templates/laravel-rust-svelte/`](templates/laravel-rust-svelte/).
 
 ---
 
@@ -406,12 +512,26 @@ Atribut data:
 - Ikon selalu `<i data-icon="...">` (atau `BkIcon` di Vue).
 - Teks UI memakai bahasa Indonesia; angka/data memakai `bk-mono` (tabular).
 
+## Struktur Crate Rust (`bkpsdm-ui-kit`)
+
+Crate di `packages/rust` (termasuk workspace di `Cargo.toml` root):
+
+| Modul | Peran |
+|---|---|
+| `icons` | `icon_svg`, `icon_path`, `icon_names`, `ICONS_JSON` — 67 ikon SVG, identik dengan `Helpers::icon()` (PHP) & `icon()` (ESM) |
+| `theme` | `ThemePref` + parsing cookie `theme`, `theme_attrs()` untuk `<html>` di `app.html`, `theme_set_cookie()` untuk endpoint `POST /theme/{mode}`, `theme_init_script()` anti-FOUC |
+| `inertia` | `UiKitSharedProps`, `FlashBag`, `FlashMessage`, `BrandConfig`, `asset_links()`, `font_links()` — JSON kontrak `ui_kit` yang dikonsumsi `extractFlash()` & `<BkToastHost>` |
+| `assets` | `UI_KIT_CSS` / `UI_KIT_JS` / `CHARTS_JS` tersemat (feature `embed-assets`) + `VERSION` |
+
+Aset statis `packages/rust/data/*` dan tabel `src/icons_data.rs` di-*generate* otomatis oleh `npm run build` (sinkron dari `assets/js/ui-kit.js`), sehingga satu sumber ikon untuk ESM, PHP, Blade, Svelte, dan Rust.
+
 ## Roadmap
 
 - [x] Halaman autentikasi (login/register/lupa sandi) — `login.html`, `register.html`, `forgot-password.html`
 - [x] Komponen grafik jadi Vue (`BkChart`) & Blade component/directive
 - [x] Dark mode per-sesi dari server (Blade) — `@bkTheme`, `Helpers::themeAttr()`
 - [x] File ikon terpisah (`icons.json`) agar bisa di-share ke dua stack — dipakai ESM, PHP, dan Blade
+- [x] Kompatibilitas **Laravel Rust + Inertia (Svelte 5)** — `@bkpsdm/ui-kit-svelte`, crate `bkpsdm-ui-kit`, dan starter `templates/laravel-rust-svelte/`
 
 ## Grafik (Vue & Blade)
 
@@ -470,6 +590,8 @@ Satu sumber ikon (67) untuk semua stack:
 | Stack | Pemakaian |
 |---|---|
 | ESM (npm) | `import { icons, icon } from '@bkpsdm/ui-kit'` |
+| Svelte 5 / Inertia | `<BkIcon name="graduation" />` atau `import { icons, icon } from '@bkpsdm/ui-kit-svelte'` |
+| Rust (Laravel Rust) | `bkpsdm_ui_kit::icon_svg("graduation", "bk-stat-icon")` |
 | PHP / Blade | `\Bkpsdm\UiKit\Helpers::icon('graduation')` · `<x-bk::icon name="graduation" />` · `@bkIcon('graduation')` |
 | JSON mentah | `dist/icons.json` (di-publish ke `public/vendor/bkpsdm/icons.json`) |
 

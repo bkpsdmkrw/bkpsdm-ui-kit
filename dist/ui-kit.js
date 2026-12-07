@@ -118,6 +118,7 @@
     pref = pref || getThemePref();
     var resolved = resolveTheme(pref);
     document.documentElement.setAttribute('data-theme', resolved);
+    document.documentElement.setAttribute('data-theme-pref', pref);
     try { localStorage.setItem(THEME_KEY, pref); } catch (e) { /* noop */ }
     document.querySelectorAll('[data-theme-icon]').forEach(function (el) {
       el.classList.add('bk-icon');
@@ -168,6 +169,7 @@
   /* Bungkus label teks di nav-link agar bisa disembunyikan saat collapse */
   function wrapNavLabels(root) {
     (root || document).querySelectorAll('.bk-nav-link').forEach(function (link) {
+      if (link.querySelector('.bk-nav-label')) return;
       var textNodes = [];
       Array.prototype.slice.call(link.childNodes).forEach(function (node) {
         if (node.nodeType === 3 && node.textContent.trim()) textNodes.push(node);
@@ -916,10 +918,43 @@
     });
   }
 
+  function init(root) {
+    var scope = root || document;
+    replaceIcons(scope);
+    animateCounters(scope);
+    wrapNavLabels(scope);
+    initSelectSearch(scope);
+    initDatePicker(scope);
+    initOtp(scope);
+    initSearchbar(scope);
+    // Buka grup menu pohon yang memuat submenu aktif (dari hash URL)
+    var hash = location.hash;
+    if (hash) {
+      var active = scope.querySelector('.bk-subnav-link[href="' + hash + '"]');
+      if (active) {
+        active.classList.add('is-active');
+        var item = active.closest('.bk-nav-item');
+        if (item) {
+          item.classList.add('is-open');
+          var tg = item.querySelector('[data-nav-toggle]');
+          if (tg) tg.setAttribute('aria-expanded', 'true');
+        }
+      }
+    }
+    var app = scope.querySelector ? scope.querySelector('.bk-app') : document.querySelector('.bk-app');
+    if (app) {
+      var collapsed = null;
+      try { collapsed = localStorage.getItem(SIDEBAR_KEY); } catch (e) { /* noop */ }
+      if (collapsed === '1' && window.innerWidth > 1024) app.classList.add('sidebar-collapsed');
+    }
+    updateBulkBar();
+  }
+
   /* ---------------- Ekspor API & Init ---------------- */
   window.Bk = {
     icons: ICONS,
     icon: iconSvg,
+    init: init,
     replaceIcons: replaceIcons,
     animateCounters: animateCounters,
     getThemePref: getThemePref,
@@ -933,34 +968,9 @@
     closeDrawer: closeDrawer
   };
 
-  document.addEventListener('DOMContentLoaded', function () {
-    replaceIcons(document);
-    animateCounters(document);
-    wrapNavLabels(document);
-    initSelectSearch(document);
-    initDatePicker(document);
-    initOtp(document);
-    initSearchbar(document);
-    // Buka grup menu pohon yang memuat submenu aktif (dari hash URL)
-    var hash = location.hash;
-    if (hash) {
-      var active = document.querySelector('.bk-subnav-link[href="' + hash + '"]');
-      if (active) {
-        active.classList.add('is-active');
-        var item = active.closest('.bk-nav-item');
-        if (item) {
-          item.classList.add('is-open');
-          var tg = item.querySelector('[data-nav-toggle]');
-          if (tg) tg.setAttribute('aria-expanded', 'true');
-        }
-      }
-    }
-    var app = document.querySelector('.bk-app');
-    if (app) {
-      var collapsed = null;
-      try { collapsed = localStorage.getItem(SIDEBAR_KEY); } catch (e) { /* noop */ }
-      if (collapsed === '1' && window.innerWidth > 1024) app.classList.add('sidebar-collapsed');
-    }
-    updateBulkBar();
-  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { init(document); });
+  } else {
+    init(document);
+  }
 })();

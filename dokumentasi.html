@@ -113,7 +113,7 @@
       <div class="bk-content-header">
         <div>
           <h1>Dokumentasi &amp; Instalasi</h1>
-          <p class="bk-sub">Panduan lengkap integrasi BKPSDM UI Kit ke <strong>Laravel (Blade)</strong> dan <strong>Nuxt (Vue)</strong>, serta cara <strong>publikasi ke Packagist</strong>.</p>
+          <p class="bk-sub">Panduan lengkap integrasi BKPSDM UI Kit ke <strong>Laravel (Blade)</strong>, <strong>Laravel Rust + Inertia (Svelte 5)</strong>, dan <strong>Nuxt (Vue)</strong>, serta cara <strong>publikasi ke Packagist</strong>.</p>
         </div>
         <div class="bk-flex bk-gap-2">
           <a class="bk-btn bk-btn-outline" href="index.html"><i data-icon="home"></i>Lihat Demo</a>
@@ -127,19 +127,23 @@
           <div class="bk-steps" aria-label="Alur integrasi">
             <div class="bk-step is-active">
               <div class="bk-step-head"><span class="bk-step-num">1</span><span class="bk-step-line"></span></div>
-              <div class="bk-step-label">Persiapan</div>
+              <div class="bk-step-label"><a href="#alur-persiapan">Persiapan</a></div>
             </div>
             <div class="bk-step">
               <div class="bk-step-head"><span class="bk-step-num">2</span><span class="bk-step-line"></span></div>
-              <div class="bk-step-label">Laravel</div>
+              <div class="bk-step-label"><a href="#alur-laravel">Laravel</a></div>
             </div>
             <div class="bk-step">
               <div class="bk-step-head"><span class="bk-step-num">3</span><span class="bk-step-line"></span></div>
-              <div class="bk-step-label">Nuxt</div>
+              <div class="bk-step-label"><a href="#alur-laravel-rust">Laravel Rust</a></div>
             </div>
             <div class="bk-step">
-              <div class="bk-step-head"><span class="bk-step-num">4</span></div>
-              <div class="bk-step-label">Packagist</div>
+              <div class="bk-step-head"><span class="bk-step-num">4</span><span class="bk-step-line"></span></div>
+              <div class="bk-step-label"><a href="#alur-nuxt">Nuxt</a></div>
+            </div>
+            <div class="bk-step">
+              <div class="bk-step-head"><span class="bk-step-num">5</span></div>
+              <div class="bk-step-label"><a href="#alur-packagist">Packagist</a></div>
             </div>
           </div>
         </div>
@@ -150,12 +154,12 @@
         <span class="bk-alert-icon"><i data-icon="info"></i></span>
         <div>
           <div class="bk-alert-title">Prasyarat</div>
-          <div class="bk-alert-body"><strong>Laravel:</strong> PHP 8.1+ · Laravel 10/11/12/13 (paket <code>bkpsdm/ui-kit:^1.1</code>; v1.0.1 hanya sampai 12) &middot; <strong>Nuxt:</strong> Node 18+ · Nuxt 3 · <strong>Tanpa build tool</strong> untuk mode manual — kit ini murni HTML/CSS/JS. Chart.js dimuat dari CDN (opsional untuk grafik).</div>
+          <div class="bk-alert-body"><strong>Laravel:</strong> PHP 8.1+ · Laravel 10/11/12/13 (paket <code>bkpsdm/ui-kit:^1.1</code>; v1.0.1 hanya sampai 12) &middot; <strong>Laravel Rust + Inertia (Svelte 5):</strong> Rust 1.75+ · Node 20+ · Svelte 5 · <code>@inertiajs/svelte</code> &middot; <strong>Nuxt:</strong> Node 18+ · Nuxt 3 · <strong>Tanpa build tool</strong> untuk mode manual — kit ini murni HTML/CSS/JS. Chart.js dimuat dari CDN (opsional untuk grafik).</div>
         </div>
       </div>
 
       <!-- Struktur -->
-      <section class="bk-demo-section">
+      <section class="bk-demo-section" id="alur-persiapan">
         <h3><i data-icon="folder" style="width:22px;height:22px;color:var(--bk-primary)"></i>Struktur Paket</h3>
         <p class="bk-sub">Repo ini siap dipakai sebagai aset statis, paket Composer (Laravel), maupun referensi komponen Vue (Nuxt).</p>
                 <div class="bk-code-block">
@@ -171,7 +175,7 @@
       </section>
 
       <!-- ============ LARAVEL ============ -->
-      <section class="bk-demo-section">
+      <section class="bk-demo-section" id="alur-laravel">
         <h3><i data-icon="briefcase" style="width:22px;height:22px;color:var(--bk-primary)"></i>Instalasi Laravel (Blade)</h3>
         <p class="bk-sub">Dua cara: <strong>manual</strong> (salin aset) atau <strong>via Composer/Packagist</strong> (disarankan).</p>
 
@@ -233,8 +237,92 @@
         </div>
       </section>
 
+      <!-- ============ LARAVEL RUST + INERTIA (SVELTE 5) ============ -->
+      <section class="bk-demo-section" id="alur-laravel-rust">
+        <h3><i data-icon="layers" style="width:22px;height:22px;color:var(--bk-primary)"></i>Instalasi Laravel Rust + Inertia (Svelte 5)</h3>
+        <p class="bk-sub">Kombinasi paket frontend <span class="bk-code">@bkpsdm/ui-kit-svelte</span> (41 komponen Svelte 5 + Inertia) dan crate Rust <span class="bk-code">bkpsdm-ui-kit</span> untuk shared props, flash toast, dan dark mode SSR. Template lengkap ada di <span class="bk-code">templates/laravel-rust-svelte/</span>. Struktur paket crate: <span class="bk-code">packages/rust/src/{icons,theme,inertia,assets}.rs</span> dengan aset tersinkron di <span class="bk-code">packages/rust/data/</span>.</p>
+
+        <div class="bk-tabs" data-tabs="laravel-rust">
+          <button class="bk-tab is-active" data-tab-target="#lr-1">Frontend (Svelte 5 + Inertia)</button>
+          <button class="bk-tab" data-tab-target="#lr-2">Backend (Laravel Rust)</button>
+          <button class="bk-tab" data-tab-target="#lr-3">Layout &amp; Form Inertia</button>
+        </div>
+
+        <div class="bk-tab-panel is-active is-fade" id="lr-1" data-tab-panel>
+          <p class="bk-fs-sm bk-text-2 bk-mb-4">Pasang paket inti dan wrapper Svelte 5, lalu konfigurasi <span class="bk-code">vite.config.ts</span> dan entry <span class="bk-code">resources/js/app.ts</span> / <span class="bk-code">ssr.ts</span>.</p>
+          <div class="bk-code-block">
+            <div class="bk-code-head">
+              <span class="bk-code-lang"><i data-icon="file-text"></i>Bash &amp; Vite</span>
+              <div class="bk-flex bk-gap-1">
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-code-toggle aria-expanded="false"><i data-icon="chevron-down"></i><span>Lihat Kode</span></button>
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-copy-target="#code-lr-install"><i data-icon="copy"></i>Salin</button>
+              </div>
+            </div>
+            <pre class="bk-pre bk-code-body" id="code-lr-install" data-code="laravel-rust-svelte-install" hidden></pre>
+          </div>
+          <div class="bk-code-block bk-mt-4">
+            <div class="bk-code-head">
+              <span class="bk-code-lang"><i data-icon="file-text"></i>TypeScript (app.ts &amp; ssr.ts)</span>
+              <div class="bk-flex bk-gap-1">
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-code-toggle aria-expanded="false"><i data-icon="chevron-down"></i><span>Lihat Kode</span></button>
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-copy-target="#code-lr-app"><i data-icon="copy"></i>Salin</button>
+              </div>
+            </div>
+            <pre class="bk-pre bk-code-body" id="code-lr-app" data-code="laravel-rust-svelte-app" hidden></pre>
+          </div>
+        </div>
+
+        <div class="bk-tab-panel is-fade" id="lr-2" data-tab-panel>
+          <p class="bk-fs-sm bk-text-2 bk-mb-4">Gunakan crate <span class="bk-code">bkpsdm-ui-kit</span> di middleware Inertia Laravel Rust dan template root <span class="bk-code">resources/views/app.html</span>.</p>
+          <div class="bk-code-block">
+            <div class="bk-code-head">
+              <span class="bk-code-lang"><i data-icon="file-text"></i>Rust</span>
+              <div class="bk-flex bk-gap-1">
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-code-toggle aria-expanded="false"><i data-icon="chevron-down"></i><span>Lihat Kode</span></button>
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-copy-target="#code-lr-backend"><i data-icon="copy"></i>Salin</button>
+              </div>
+            </div>
+            <pre class="bk-pre bk-code-body" id="code-lr-backend" data-code="laravel-rust-backend" hidden></pre>
+          </div>
+          <div class="bk-code-block bk-mt-4">
+            <div class="bk-code-head">
+              <span class="bk-code-lang"><i data-icon="file-text"></i>HTML (resources/views/app.html)</span>
+              <div class="bk-flex bk-gap-1">
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-code-toggle aria-expanded="false"><i data-icon="chevron-down"></i><span>Lihat Kode</span></button>
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-copy-target="#code-lr-template"><i data-icon="copy"></i>Salin</button>
+              </div>
+            </div>
+            <pre class="bk-pre bk-code-body" id="code-lr-template" data-code="laravel-rust-template" hidden></pre>
+          </div>
+        </div>
+
+        <div class="bk-tab-panel is-fade" id="lr-3" data-tab-panel>
+          <p class="bk-fs-sm bk-text-2 bk-mb-4">Contoh <span class="bk-code">AdminLayout.svelte</span> dengan toast flash otomatis dan form Inertia <span class="bk-code">useForm</span>.</p>
+          <div class="bk-code-block">
+            <div class="bk-code-head">
+              <span class="bk-code-lang"><i data-icon="file-text"></i>Svelte 5 (AdminLayout.svelte)</span>
+              <div class="bk-flex bk-gap-1">
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-code-toggle aria-expanded="false"><i data-icon="chevron-down"></i><span>Lihat Kode</span></button>
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-copy-target="#code-lr-layout"><i data-icon="copy"></i>Salin</button>
+              </div>
+            </div>
+            <pre class="bk-pre bk-code-body" id="code-lr-layout" data-code="laravel-rust-layout" hidden></pre>
+          </div>
+          <div class="bk-code-block bk-mt-4">
+            <div class="bk-code-head">
+              <span class="bk-code-lang"><i data-icon="file-text"></i>Svelte 5 (useForm)</span>
+              <div class="bk-flex bk-gap-1">
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-code-toggle aria-expanded="false"><i data-icon="chevron-down"></i><span>Lihat Kode</span></button>
+                <button class="bk-btn bk-btn-ghost bk-btn-sm" data-copy-target="#code-lr-form"><i data-icon="copy"></i>Salin</button>
+              </div>
+            </div>
+            <pre class="bk-pre bk-code-body" id="code-lr-form" data-code="laravel-rust-form" hidden></pre>
+          </div>
+        </div>
+      </section>
+
       <!-- ============ NUXT ============ -->
-      <section class="bk-demo-section">
+      <section class="bk-demo-section" id="alur-nuxt">
         <h3><i data-icon="monitor" style="width:22px;height:22px;color:var(--bk-primary)"></i>Instalasi Nuxt (Vue)</h3>
         <p class="bk-sub">Opsi A memakai paket resmi IDDS; Opsi B memakai kit ini agar konsisten dengan aplikasi Blade Anda.</p>
 
@@ -318,7 +406,7 @@ export default defineNuxtConfig({
       <!-- ============ TEMA & API ============ -->
       <section class="bk-demo-section">
         <h3><i data-icon="sun" style="width:22px;height:22px;color:var(--bk-primary)"></i>Tema &amp; API JavaScript</h3>
-        <p class="bk-sub">Tema terang/gelap/ikuti-sistem tersimpan di <span class="bk-code">localStorage</span>. Semua interaksi tersedia lewat API global <span class="bk-code">window.Bk</span>.</p>
+        <p class="bk-sub">Tema terang/gelap/ikuti-sistem tersimpan di <span class="bk-code">localStorage</span> (prioritas: <span class="bk-code">data-theme-pref</span> dari server &rarr; localStorage &rarr; sistem). Semua interaksi tersedia lewat API global <span class="bk-code">window.Bk</span>.</p>
 
         <div class="bk-grid">
           <div class="bk-span-6">
@@ -331,10 +419,11 @@ export default defineNuxtConfig({
                     <tbody>
                       <tr><td><span class="bk-code">Bk.setTheme(mode)</span></td><td>Atur tema: <span class="bk-code">'light'</span> | <span class="bk-code">'dark'</span> | <span class="bk-code">'system'</span></td></tr>
                       <tr><td><span class="bk-code">Bk.toast(opts)</span></td><td>Notifikasi — <span class="bk-code">{ type, title, message, duration }</span></td></tr>
+                      <tr><td><span class="bk-code">Bk.init(root)</span></td><td>Inisialisasi ulang komponen dalam <span class="bk-code">root</span> (dipakai setelah navigasi Inertia/hydration)</td></tr>
                       <tr><td><span class="bk-code">Bk.replaceIcons(root)</span></td><td>Render ikon <span class="bk-code">&lt;i data-icon&gt;</span> dalam <span class="bk-code">root</span></td></tr>
                       <tr><td><span class="bk-code">Bk.animateCounters(root)</span></td><td>Animasi angka <span class="bk-code">data-counter</span></td></tr>
                       <tr><td><span class="bk-code">Bk.openModal / Bk.openDrawer</span></td><td>Buka modal / drawer via selektor id</td></tr>
-                      <tr><td><span class="bk-code">Bk.icons</span></td><td>Kamus ikon SVG (56 ikon)</td></tr>
+                      <tr><td><span class="bk-code">Bk.icons</span></td><td>Kamus ikon SVG (67 ikon)</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -365,7 +454,7 @@ export default defineNuxtConfig({
       </section>
 
       <!-- ============ PACKAGIST ============ -->
-      <section class="bk-demo-section">
+      <section class="bk-demo-section" id="alur-packagist">
         <h3><i data-icon="database" style="width:22px;height:22px;color:var(--bk-primary)"></i>Publikasi ke Packagist</h3>
         <p class="bk-sub">Kit ini sudah menyertakan <span class="bk-code">composer.json</span> — siap dipublikasikan sebagai paket Laravel.</p>
 
@@ -450,8 +539,8 @@ export default defineNuxtConfig({
     </main>
 
     <footer class="bk-footer">
-      <span>&copy; 2026 BKPSDM — UI Kit v1.0 &middot; Selaras INA Digital Design System</span>
-      <span>Laravel Blade &middot; Nuxt/Vue &middot; Packagist-ready</span>
+      <span>&copy; 2026 BKPSDM — UI Kit v1.1 &middot; Selaras INA Digital Design System</span>
+      <span>Laravel Blade &middot; Laravel Rust (Inertia/Svelte) &middot; Nuxt/Vue &middot; Packagist-ready</span>
     </footer>
   </div>
 </div>
