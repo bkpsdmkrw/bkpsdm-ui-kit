@@ -262,11 +262,19 @@ Lihat panduan & starter lengkap di [`packages/svelte/README.md`](packages/svelte
 
 Untuk backend **Laravel Rust** (`laravel/rust-framework`) yang memakai `resources/views/app.html` dan `inertia::Middleware`:
 
-1. **Tambahkan crate pendamping** `bkpsdm-ui-kit` di `Cargo.toml` proyek Laravel Rust Anda:
+1. **Tambahkan crate pendamping** `bkpsdm-ui-kit` di `Cargo.toml` proyek Laravel Rust Anda (dari crates.io):
+
+```bash
+cargo add bkpsdm-ui-kit@0.1.0
+```
+
+Atau manual di `Cargo.toml` (alternatif `path`/`git` untuk pengembangan):
 
 ```toml
 [dependencies]
-bkpsdm-ui-kit = { path = "../ui-kit/packages/rust" }
+bkpsdm-ui-kit = "0.1.0"
+# bkpsdm-ui-kit = { version = "0.1.0", features = ["embed-assets"] }
+# bkpsdm-ui-kit = { path = "../ui-kit/packages/rust" }
 ```
 
 2. **Bagikan shared props Inertia** (`theme`, `flash`, `brand`) dari middleware `HandleInertiaRequests`:
