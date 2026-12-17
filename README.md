@@ -1,6 +1,25 @@
-# BKPSDM UI Kit v1.1
+# BKPSDM UI Kit
 
-Design system & admin theme untuk aplikasi **BKPSDM** (Badan Kepegawaian & Pengembangan SDM), agar seluruh aplikasi memiliki ciri khas yang sama — baik yang dibangun dengan **Laravel Rust + Inertia (Svelte 5)**, **Laravel monolith (Blade)**, maupun **Nuxt.js (Vue)**.
+Design system & admin theme untuk aplikasi **BKPSDM** (Badan Kepegawaian & Pengembangan SDM), agar seluruh aplikasi memiliki ciri khas yang sama. Tersedia di **Packagist**, **npm**, **crates.io**, dan **GitHub** — pilih sumber sesuai tech stack yang dipakai.
+
+## Sumber Paket per Tech Stack
+
+| Tech stack | Registry / sumber | Paket | Perintah instalasi |
+|---|---|---|---|
+| **Laravel Blade** (PHP 8.1+) | Packagist | [`bkpsdm/ui-kit`](https://packagist.org/packages/bkpsdm/ui-kit) | `composer require bkpsdm/ui-kit` |
+| **Laravel Rust + Inertia (Svelte 5)** | crates.io + npm | [`bkpsdm-ui-kit`](https://crates.io/crates/bkpsdm-ui-kit) · [`@bkpsdm/ui-kit`](https://www.npmjs.com/package/@bkpsdm/ui-kit) · [`@bkpsdm/ui-kit-svelte`](https://www.npmjs.com/package/@bkpsdm/ui-kit-svelte) | `cargo add bkpsdm-ui-kit@0.1.0` + `npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-svelte @inertiajs/svelte svelte` |
+| **Nuxt / Vue 3** | npm | [`@bkpsdm/ui-kit`](https://www.npmjs.com/package/@bkpsdm/ui-kit) · [`@bkpsdm/ui-kit-vue`](https://www.npmjs.com/package/@bkpsdm/ui-kit-vue) | `npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-vue` |
+| **Svelte 5 / Inertia (non-Rust)** | npm | `@bkpsdm/ui-kit` · `@bkpsdm/ui-kit-svelte` | `npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-svelte svelte` |
+| **React / vanilla / tanpa build tool** | npm / GitHub | `@bkpsdm/ui-kit` | `npm install @bkpsdm/ui-kit` atau salin `assets/` dari repo |
+| **Semua stack (fallback)** | GitHub | [bkpsdmkrw/bkpsdm-ui-kit](https://github.com/bkpsdmkrw/bkpsdm-ui-kit) | lihat panduan paket masing-masing di bawah |
+
+Versi terbaru yang tersedia: Packagist `v1.1.1` · npm `@bkpsdm/ui-kit` `1.1.1` · `@bkpsdm/ui-kit-vue` `1.1.1` · `@bkpsdm/ui-kit-svelte` `1.0.0` · crates.io `bkpsdm-ui-kit` `0.1.0` (dokumentasi: [docs.rs/bkpsdm-ui-kit](https://docs.rs/bkpsdm-ui-kit)).
+
+Panduan detail tiap paket:
+
+- Laravel Rust + Inertia (Svelte 5): [`packages/rust/README.md`](packages/rust/README.md) · [`packages/svelte/README.md`](packages/svelte/README.md) · [`templates/laravel-rust-svelte/`](templates/laravel-rust-svelte/)
+- Nuxt / Vue 3: [`packages/vue/README.md`](packages/vue/README.md)
+- Nuxt/Vue, Laravel Blade, dan Laravel Rust juga dirangkum di [`dokumentasi.html`](dokumentasi.html)
 
 ## Struktur
 
@@ -20,17 +39,17 @@ ui-kit/
 ├── forgot-password.html  # Contoh: Lupa / reset kata sandi
 ├── 404.html              # Contoh: Halaman error
 ├── Cargo.toml            # Workspace Cargo untuk crate Rust pendamping
-├── composer.json         # Paket Composer (siap publikasi ke Packagist)
-├── package.json          # Paket npm inti (@bkpsdm/ui-kit)
+├── composer.json         # Paket Composer (Packagist: bkpsdm/ui-kit)
+├── package.json          # Paket npm inti (npm: @bkpsdm/ui-kit)
 ├── LICENSE               # Lisensi MIT
 ├── .gitignore
 ├── scripts/build.mjs     # Build dist/ untuk npm & sinkronisasi aset ke packages/rust
 ├── dist/                 # Hasil build npm (CSS, JS, ESM, d.ts, icons.json)
 ├── src/                  # Service provider Laravel (PHP)
 ├── packages/
-│   ├── vue/              # Paket @bkpsdm/ui-kit-vue (komponen Vue 3/Nuxt)
-│   ├── svelte/           # Paket @bkpsdm/ui-kit-svelte (komponen Svelte 5 + Inertia)
-│   └── rust/             # Crate bkpsdm-ui-kit (ikon, dark mode cookie, shared props Inertia)
+│   ├── vue/              # Paket npm @bkpsdm/ui-kit-vue (komponen Vue 3/Nuxt)
+│   ├── svelte/           # Paket npm @bkpsdm/ui-kit-svelte (komponen Svelte 5 + Inertia)
+│   └── rust/             # Crate crates.io bkpsdm-ui-kit (ikon, dark mode cookie, shared props Inertia)
 ├── templates/
 │   └── laravel-rust-svelte/  # Starter template Laravel Rust + Inertia (Svelte 5)
 ├── resources/views/components/  # Komponen Blade starter (<x-bk::...>)
@@ -99,69 +118,46 @@ python3 -m http.server 8000
 
 > Chart.js dimuat dari CDN; grafik membutuhkan koneksi internet (ada fallback pesan bila gagal).
 
-## Publikasi ke Packagist
+## Laravel Blade — Packagist
 
-Kit ini **siap dipublikasikan sebagai paket Composer** — lengkap dengan `composer.json`, lisensi MIT, service provider Laravel, dan 5 komponen Blade starter. Panduan rinci ada di halaman **`dokumentasi.html`** (bagian "Publikasi ke Packagist").
-
-Ringkasnya:
-
-```bash
-composer validate
-git tag v1.0.0 && git push origin main --tags
-# daftarkan URL repo di https://packagist.org/packages/submit
-```
-
-**Pasang webhook GitHub → Packagist (wajib untuk auto-update):**
-
-1. Di **Packagist**: halaman paket → **Settings** → salin URL di bagian *GitHub Service Hook*:
-   `https://packagist.org/api/github?username=USERNAME_ANDA`
-2. Di **GitHub**: repo → **Settings → Webhooks → Add webhook**:
-   - *Payload URL*: tempel URL Packagist (opsional tambah `?token=API_TOKEN_PACKAGIST`)
-   - *Content type*: `application/json`
-   - *Events*: **Just the push event** (cukup untuk push & tag baru)
-   - Centang **Active** → **Add webhook**
-3. Uji dengan `git push --tags` (atau tombol *Redeliver* di GitHub).
-
-Tanpa webhook ini, Packagist menampilkan peringatan *"This package is not auto-updated."*
-
-Lalu di aplikasi Laravel:
+Paket Composer tersedia di Packagist: [`bkpsdm/ui-kit`](https://packagist.org/packages/bkpsdm/ui-kit) (v1.1.1), lengkap dengan service provider Laravel, direktif Blade (`@bkTheme`, `@bkIcon`, `@bkChart`), 6 komponen Blade `<x-bk::...>`, dan aset CSS/JS.
 
 ```bash
 composer require bkpsdm/ui-kit
-php artisan vendor:publish --tag=bkpsdm-assets
-php artisan vendor:publish --tag=bkpsdm-views
+php artisan vendor:publish --tag=bkpsdm-assets   # CSS, JS, ikon → public/vendor/bkpsdm/
+php artisan vendor:publish --tag=bkpsdm-views    # opsional: salin komponen Blade agar bisa dimodifikasi
 ```
 
 > **Kompatibilitas Laravel:** rilis **v1.1.0+** menerima `illuminate/support ^10|^11|^12|^13`, jadi bisa dipakai di Laravel 13 (`composer require bkpsdm/ui-kit:^1.1`). Rilis **v1.0.1** hanya sampai Laravel 12. PHP minimum paket tetap 8.1; Laravel 13 sendiri membutuhkan PHP 8.3+.
 
-> Ganti `"name": "bkpsdm/ui-kit"` di `composer.json` dengan namespace vendor Anda sebelum submit.
+## Paket npm — Inti, Vue/Nuxt & Svelte
 
-## Publikasi ke npm (Nuxt / Vue / React / Svelte)
+Tiga paket npm tersedia sebagai sumber instalasi frontend:
 
-Paket yang sama juga tersedia untuk frontend lewat **npm** — satu repo, dua registry, satu sumber kebenaran (tag SemVer yang sama).
+| Paket npm | Versi | Untuk |
+|---|---|---|
+| [`@bkpsdm/ui-kit`](https://www.npmjs.com/package/@bkpsdm/ui-kit) | 1.1.1 | Inti: CSS, JS (`window.Bk`), ESM ikon, JSON ikon — framework-agnostic |
+| [`@bkpsdm/ui-kit-vue`](https://www.npmjs.com/package/@bkpsdm/ui-kit-vue) | 1.1.1 | 37 komponen Vue 3 / Nuxt |
+| [`@bkpsdm/ui-kit-svelte`](https://www.npmjs.com/package/@bkpsdm/ui-kit-svelte) | 1.0.0 | 41 komponen Svelte 5 + helper Inertia.js |
 
-```bash
-# 1) Build dist/ (otomatis juga via prepublishOnly)
-npm run build
-
-# 2) Login (sekali)
-npm login
-
-# 3) Naikkan versi + publish (npm version otomatis membuat git tag)
-npm version patch    # 1.0.0 -> 1.0.1 (bugfix)
-npm version minor    # 1.1.0 (fitur)
-npm version major    # 2.0.0 (breaking)
-npm publish          # scope publik sudah diatur di package.json
-
-# 4) Sinkronkan tag dengan Packagist
-git push origin --tags
-```
-
-**Pemakaian di Nuxt:**
+Instalasi sesuai stack:
 
 ```bash
+# Nuxt / Vue 3
+npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-vue
+npm install chart.js                 # opsional, hanya jika memakai <BkChart>
+
+# Svelte 5 / Inertia (Laravel PHP atau lainnya)
+npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-svelte svelte
+npm install @inertiajs/svelte        # bila memakai Inertia
+
+# React / vanilla / tanpa wrapper
 npm install @bkpsdm/ui-kit
 ```
+
+Tanpa npm/build tool: salin folder [`assets/`](assets) (`css/ui-kit.css`, `js/ui-kit.js`, `js/charts.js`) dari repo ke aplikasi.
+
+Pemakaian inti di Nuxt / framework apa pun:
 
 ```ts
 // nuxt.config.ts
@@ -176,7 +172,7 @@ import { icon, icons } from '@bkpsdm/ui-kit'   // 67 ikon + render SVG
 import '@bkpsdm/ui-kit/script'                 // window.Bk (toast/tema/dropdown)
 ```
 
-Struktur ekspor paket:
+Struktur ekspor `@bkpsdm/ui-kit`:
 
 | Ekspor | Isi |
 |---|---|
@@ -189,7 +185,7 @@ Struktur ekspor paket:
 
 ## Wrapper Vue / Nuxt — `@bkpsdm/ui-kit-vue`
 
-Paket terpisah berisi komponen Vue 3 siap pakai (tanpa menulis kelas manual). Tersedia di `packages/vue/`.
+Paket npm [`@bkpsdm/ui-kit-vue`](https://www.npmjs.com/package/@bkpsdm/ui-kit-vue) berisi 37 komponen Vue 3 siap pakai (tanpa menulis kelas manual). Sumber ada di `packages/vue/`, panduan lengkap di [`packages/vue/README.md`](packages/vue/README.md).
 
 ```bash
 npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-vue
@@ -211,26 +207,35 @@ export default defineNuxtPlugin((nuxtApp) => nuxtApp.vueApp.use(BkUiKit))
 
 Komponen (**37**): **Dasar** (BkButton, BkBadge, BkAlert, BkCard, BkIcon) · **Formulir** (BkField, BkInput, BkTextarea, BkSelect, BkSelectSearch, BkCheckbox, BkRadio, BkSwitch, BkOtp) · **Display** (BkAvatar, BkChip, BkProgress, BkSpinner, BkSkeleton, BkEmpty, BkList, BkListItem, BkTimeline, BkTimelineItem) · **Data** (BkStatCard, BkSteps, **BkChart**) · **Navigasi** (BkTabs, BkBreadcrumb, BkPagination) · **Overlay** (BkModal, BkDrawer, BkDropdown, BkDropdownItem, BkTooltip, BkAccordion, BkAccordionItem).
 
-## Publikasi crate Rust
+## Crate Rust — `bkpsdm-ui-kit`
 
-Crate `bkpsdm-ui-kit` (di `packages/rust/`) didaftarkan ke **crates.io** maupun **Git** dari repo yang sama:
+Crate tersedia di crates.io: [`bkpsdm-ui-kit`](https://crates.io/crates/bkpsdm-ui-kit) v0.1.0 ([docs.rs](https://docs.rs/bkpsdm-ui-kit)), berisi ikon SVG bersama, dark mode cookie/SSR, dan shared props Inertia untuk Laravel Rust.
 
 ```bash
-cargo test --all-features
-cargo package -p bkpsdm-ui-kit           # cek isi paket (src, data, README)
-cargo publish -p bkpsdm-ui-kit           # ke crates.io
+cargo add bkpsdm-ui-kit@0.1.0
 ```
 
-Aset `packages/rust/data/*` dan `src/icons_data.rs` dihasilkan oleh `npm run build`,
-jadi jalankan build npm sebelum `cargo publish` agar ikon & CSS terbaru ikut ter-package.
-Alternatif tanpa crates.io: `bkpsdm-ui-kit = { git = "https://github.com/bkpsdmkrw/bkpsdm-ui-kit", branch = "main" }`.
+Atau manual di `Cargo.toml`:
+
+```toml
+[dependencies]
+bkpsdm-ui-kit = "0.1.0"
+# dengan aset tersemat:
+# bkpsdm-ui-kit = { version = "0.1.0", features = ["embed-assets"] }
+# alternatif pengembangan (path lokal / git):
+# bkpsdm-ui-kit = { path = "../ui-kit/packages/rust" }
+# bkpsdm-ui-kit = { git = "https://github.com/bkpsdmkrw/bkpsdm-ui-kit", branch = "main" }
+```
+
+Panduan instalasi & integrasi lengkap: [`packages/rust/README.md`](packages/rust/README.md).
 
 ## Wrapper Svelte 5 / Inertia — `@bkpsdm/ui-kit-svelte`
 
-Paket komponen **Svelte 5 (Runes) + Inertia.js** siap pakai di `packages/svelte/` (41 komponen: seluruh 37 komponen inti + `BkLink`, `BkToastHost`, `BkThemeToggle`, `BkAppShell`, serta helper `setupBkInertia`, `extractFlash`, `toast`, dan `themeState`).
+Paket npm [`@bkpsdm/ui-kit-svelte`](https://www.npmjs.com/package/@bkpsdm/ui-kit-svelte) berisi 41 komponen **Svelte 5 (Runes) + Inertia.js** (seluruh 37 komponen inti + `BkLink`, `BkToastHost`, `BkThemeToggle`, `BkAppShell`, serta helper `setupBkInertia`, `extractFlash`, `toast`, dan `themeState`). Sumber ada di `packages/svelte/`.
 
 ```bash
 npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-svelte @inertiajs/svelte svelte
+npm install chart.js   # opsional, hanya jika memakai <BkChart>
 ```
 
 ```ts
@@ -262,10 +267,12 @@ Lihat panduan & starter lengkap di [`packages/svelte/README.md`](packages/svelte
 
 Untuk backend **Laravel Rust** (`laravel/rust-framework`) yang memakai `resources/views/app.html` dan `inertia::Middleware`:
 
-1. **Tambahkan crate pendamping** `bkpsdm-ui-kit` di `Cargo.toml` proyek Laravel Rust Anda (dari crates.io):
+1. **Pasang crate Rust (crates.io) dan paket frontend (npm):**
 
 ```bash
 cargo add bkpsdm-ui-kit@0.1.0
+npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-svelte @inertiajs/svelte svelte
+npm install chart.js   # opsional jika memakai <BkChart>
 ```
 
 Atau manual di `Cargo.toml` (alternatif `path`/`git` untuk pengembangan):
@@ -323,23 +330,27 @@ impl inertia::Middleware for HandleInertiaRequests {
 
 ## Integrasi ke Laravel (Blade)
 
-1. **Salin aset** ke `public/`:
+1. **Pasang paket dari Packagist** dan publish aset:
 
 ```bash
-cp -r assets public/
+composer require bkpsdm/ui-kit
+php artisan vendor:publish --tag=bkpsdm-assets
+php artisan vendor:publish --tag=bkpsdm-views   # opsional
 ```
 
-2. **Layout utama** `resources/views/layouts/admin.blade.php`:
+Alternatif tanpa Composer: salin folder `assets/` ke `public/assets/`.
+
+2. **Layout utama** `resources/views/layouts/admin.blade.php` (memakai aset hasil publish di `public/vendor/bkpsdm/`):
 
 ```blade
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id" @bkTheme>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('assets/css/ui-kit.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('vendor/bkpsdm/ui-kit.css') }}">
 </head>
 <body>
   <div class="bk-app">
@@ -349,29 +360,23 @@ cp -r assets public/
       <main class="bk-content">@yield('content')</main>
     </div>
   </div>
-  <script src="{{ asset('assets/js/ui-kit.js') }}"></script>
+  <script src="{{ asset('vendor/bkpsdm/ui-kit.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="{{ asset('assets/js/charts.js') }}" defer></script>
-  <script src="{{ asset('assets/js/dashboard.js') }}" defer></script>
+  <script src="{{ asset('vendor/bkpsdm/charts.js') }}" defer></script>
+  <script src="{{ asset('vendor/bkpsdm/dashboard.js') }}" defer></script>
   @stack('scripts')
 </body>
 </html>
 ```
 
-3. **Komponen Blade** cukup memakai kelas yang sama, contoh `resources/views/components/bk/badge.blade.php`:
-
-```blade
-@props(['type' => 'primary', 'dot' => false])
-<span {{ $attributes->merge(['class' => 'bk-badge bk-badge-' . $type]) }}>
-  @if($dot)<span class="bk-badge-dot"></span>@endif
-  {{ $slot }}
-</span>
-```
+3. **Komponen Blade** sudah terdaftar otomatis dengan prefix `<x-bk::...>` (sumber: `resources/views/components/`):
 
 ```blade
 {{-- Pemakaian --}}
-<x-bk.badge type="success" :dot="true">Aktif</x-bk.badge>
-<x-bk.btn type="primary" icon="plus" onclick="Bk.toast({type:'success',title:'Tersimpan'})">Simpan</x-bk.btn>
+<x-bk::badge type="success" :dot="true">Aktif</x-bk::badge>
+<x-bk::button type="primary" icon="plus" onclick="Bk.toast({type:'success',title:'Tersimpan'})">Simpan</x-bk::button>
+<x-bk::icon name="graduation" class="bk-stat-icon" />
+<x-bk::alert type="success" title="Berhasil" dismissible>Data tersimpan.</x-bk::alert>
 ```
 
 4. **Toast dari server** (flash message):
@@ -386,89 +391,57 @@ cp -r assets public/
 
 ---
 
-## Integrasi ke Nuxt (Vue)
+## Integrasi ke Nuxt / Vue 3
 
-> **Opsi A — komponen resmi IDDS**: paket Vue resmi INA Digital (`@inadigital-ui/vue`) untuk komponen berstandar nasional. **Opsi B — kit ini** untuk konsistensi visual penuh dengan aplikasi Laravel Blade Anda. Keduanya dapat berjalan berdampingan karena token kit ini mengikuti spesifikasi IDDS.
-
-**Opsi A — paket resmi IDDS:**
+Paket npm [`@bkpsdm/ui-kit-vue`](https://www.npmjs.com/package/@bkpsdm/ui-kit-vue) berisi 37 komponen Vue 3 (termasuk `BkChart`) sehingga tidak perlu menulis kelas CSS manual. Panduan lengkap ada di [`packages/vue/README.md`](packages/vue/README.md).
 
 ```bash
-npm install @inadigital-ui/vue@^1.1.40
+npm install @bkpsdm/ui-kit @bkpsdm/ui-kit-vue
+npm install chart.js   # opsional, hanya untuk <BkChart>
 ```
+
+1. **Daftarkan CSS global dan plugin** di Nuxt:
 
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
-  css: ['@inadigital-ui/vue/index.css']
+  css: ['@bkpsdm/ui-kit/css']
 })
 ```
-
-**Opsi B — kit ini (disarankan bila dipakai juga di Blade):**
-
-1. **Salin CSS & JS** ke `assets/` (JS cukup dipakai ulang atau diport ke composable).
-
-2. **Daftarkan CSS global** di `nuxt.config.ts`:
 
 ```ts
-export default defineNuxtConfig({
-  css: ['~/assets/css/ui-kit.css'],
-  app: {
-    head: {
-      link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap' }
-      ],
-      script: [
-        { src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js', defer: true }
-      ]
-    }
-  }
+// plugins/bk-ui-kit.ts
+import BkUiKit from '@bkpsdm/ui-kit-vue'
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.use(BkUiKit)
 })
 ```
 
-3. **Plugin tema & ikon** `plugins/ui-kit.client.ts`:
-
-```ts
-import uiKit from '~/assets/js/ui-kit.js' // atau salin fungsi yang dibutuhkan
-
-export default defineNuxtPlugin(() => {
-  onMounted(() => window.Bk && (window.Bk.replaceIcons(document), window.Bk.animateCounters?.(document)))
-  return { provide: { bk: window.Bk } }
-})
-```
-
-4. **Bungkus komponen** — contoh `components/Bk/Badge.vue`:
+2. **Pakai komponen langsung di template:**
 
 ```vue
-<template>
-  <span :class="['bk-badge', `bk-badge-${type}`]">
-    <span v-if="dot" class="bk-badge-dot" />
-    <slot />
-  </span>
-</template>
-
-<script setup lang="ts">
-withDefaults(defineProps<{ type?: string; dot?: boolean }>(), { type: 'primary', dot: false })
-</script>
+<BkButton type="primary" icon="plus">Simpan</BkButton>
+<BkBadge type="success" dot>Aktif</BkBadge>
+<BkAlert type="success" title="Berhasil" dismissible>Data tersimpan.</BkAlert>
+<BkCard title="Profil" subtitle="Data pribadi">Isi kartu…</BkCard>
+<BkIcon name="graduation" />
 ```
 
-5. **Layout** `layouts/admin.vue` — salin struktur `.bk-app` / `.bk-sidebar` / `.bk-main` dari `index.html`, ganti ikon `<i data-icon="x">` dengan komponen `<BkIcon name="x" />`:
+3. **Tanpa wrapper npm (manual)**: bila hanya ingin CSS/JS inti, cukup pakai `@bkpsdm/ui-kit/css` + `@bkpsdm/ui-kit/script`, atau salin `assets/css/ui-kit.css` dan `assets/js/ui-kit.js` dari repo lalu ganti ikon `<i data-icon="x">` dengan `icons`/`icon()` dari `@bkpsdm/ui-kit`.
 
-```vue
-<template>
-  <span class="bk-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round" v-html="icon" />
-  </span>
-</template>
-<script setup>
-import { computed } from 'vue'
-const props = defineProps<{ name: string }>()
-const icon = computed(() => window.Bk?.icons[props.name] ?? '')
-</script>
-```
-
-6. **Grafik** — panggil `dashboard.js` di halaman (atau plugin `useHead`), canvas diberi `id` yang sama (`chart-tren`, `chart-sumber`, dst.), grafik otomatis mengikuti tema karena membaca token CSS.
+> **Alternatif komponen resmi IDDS**: paket Vue resmi INA Digital (`@inadigital-ui/vue`) untuk komponen berstandar nasional. Keduanya dapat berjalan berdampingan karena token kit ini mengikuti spesifikasi IDDS.
+>
+> ```bash
+> npm install @inadigital-ui/vue@^1.1.40
+> ```
+>
+> ```ts
+> // nuxt.config.ts
+> export default defineNuxtConfig({
+>   css: ['@inadigital-ui/vue/index.css']
+> })
+> ```
 
 ---
 
@@ -532,6 +505,20 @@ Crate di `packages/rust` (termasuk workspace di `Cargo.toml` root):
 | `assets` | `UI_KIT_CSS` / `UI_KIT_JS` / `CHARTS_JS` tersemat (feature `embed-assets`) + `VERSION` |
 
 Aset statis `packages/rust/data/*` dan tabel `src/icons_data.rs` di-*generate* otomatis oleh `npm run build` (sinkron dari `assets/js/ui-kit.js`), sehingga satu sumber ikon untuk ESM, PHP, Blade, Svelte, dan Rust.
+
+## Rilis & Publikasi (Maintainer)
+
+Semua paket dirilis dari repo ini:
+
+| Target | Registry | Perintah |
+|---|---|---|
+| Laravel Blade | Packagist | tag GitHub `vX.Y.Z` lalu `git push origin main --tags` (Packagist auto-sync via webhook) |
+| Inti frontend | npm | `npm run build && npm publish` |
+| Vue / Nuxt | npm | `cd packages/vue && npm publish` |
+| Svelte / Inertia | npm | `cd packages/svelte && npm run build && npm publish` |
+| Rust | crates.io | `cargo test -p bkpsdm-ui-kit --all-features && cargo publish -p bkpsdm-ui-kit` |
+
+> Jalankan `npm run build` di root sebelum publish crate Rust agar `packages/rust/data/*` dan `src/icons_data.rs` sinkron dengan aset terbaru. Crate memerlukan email akun crates.io yang sudah terverifikasi.
 
 ## Roadmap
 
@@ -604,5 +591,3 @@ Satu sumber ikon (67) untuk semua stack:
 | JSON mentah | `dist/icons.json` (di-publish ke `public/vendor/bkpsdm/icons.json`) |
 
 Ikon Blade dirender **server-side** (tanpa menunggu JS).
-# bkpsdm-ui-kit
-# bkpsdm-ui-kit

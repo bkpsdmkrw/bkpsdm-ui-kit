@@ -28,9 +28,15 @@ templates/laravel-rust-svelte/
    # opsional untuk grafik:
    npm install chart.js
    ```
-2. Pasang crate Rust di `Cargo.toml`:
+2. Pasang crate Rust dari crates.io:
+   ```bash
+   cargo add bkpsdm-ui-kit@0.1.0
+   ```
+   Atau manual di `Cargo.toml`:
    ```toml
-   bkpsdm-ui-kit = { path = "../ui-kit/packages/rust" }
+   bkpsdm-ui-kit = "0.1.0"
+   # alternatif pengembangan lokal:
+   # bkpsdm-ui-kit = { path = "../ui-kit/packages/rust" }
    ```
 3. Salin isi folder `resources/`, `src/`, dan `vite.config.ts` ke root proyek Laravel Rust Anda, lalu daftarkan `HandleInertiaRequests` di middleware aplikasi (feature `inertia` aktif):
 
