@@ -9,7 +9,17 @@
 
   let { name, class: className = '', ...rest }: Props = $props();
 
-  const path = $derived(icons[name] ?? '');
+  // Nama yang tidak terdaftar → fallback ke ikon `info` (bukan span kosong),
+  // agar tombol tidak tampil tanpa ikon.
+  $effect(() => {
+    if (icons[name]) return;
+    const isProd = typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'production';
+    if (!isProd) {
+      console.warn(`[BkIcon] Ikon tidak terdaftar: "${name}". Menggunakan fallback "info".`);
+    }
+  });
+
+  const path = $derived(icons[name] ?? icons.info ?? '');
 </script>
 
 <span class={['bk-icon', className]} aria-hidden="true" {...rest}>

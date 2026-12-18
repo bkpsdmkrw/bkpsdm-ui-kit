@@ -4,9 +4,11 @@
   import type { BkSelectOption } from '../types.js';
 
   interface Props extends Omit<HTMLSelectAttributes, 'size' | 'value'> {
-    value?: string | number;
+    value?: string | number | null;
     options?: Array<string | BkSelectOption> | null;
     placeholder?: string | null;
+    emptyLabel?: string | null;
+    clearable?: boolean;
     size?: string | null;
     invalid?: boolean;
     valid?: boolean;
@@ -19,6 +21,8 @@
     value = $bindable(''),
     options = null,
     placeholder = null,
+    emptyLabel = null,
+    clearable = false,
     size = null,
     invalid = false,
     valid = false,

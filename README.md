@@ -168,7 +168,7 @@ export default defineNuxtConfig({
 
 ```ts
 // Render ikon SSR-safe
-import { icon, icons } from '@bkpsdm/ui-kit'   // 67 ikon + render SVG
+import { icon, icons } from '@bkpsdm/ui-kit'   // 70 ikon + render SVG
 import '@bkpsdm/ui-kit/script'                 // window.Bk (toast/tema/dropdown)
 ```
 
@@ -447,13 +447,62 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 ## API JavaScript (`window.Bk`)
 
+### Inisialisasi SPA (Nuxt / Vue / React / Inertia)
+
+`Bk.init(root?)` dan seluruh sub-inisialisasi (**ikon, counter, select search, date picker, OTP, searchbar, sidebar collapse**) dirancang **idempotent**:
+- Elemen yang sudah diinisialisasi ditandai dengan properti internal (`_bkSelectInit`, `_bkDpInit`, `_bkOtpInit`, `_bkSbInit`, `_bkCounterDone`) sehingga tidak di-*reset* atau digandakan saat navigasi SPA.
+- `Bk.init(document)` aman dipanggil ulang setelah mount / navigasi client-side.
+
+Panduan resmi inisialisasi untuk SPA (mis. Nuxt):
+
+```ts
+// plugins/bk-ui-kit.client.ts
+import { icons, icon } from '@bkpsdm/ui-kit'
+
+export default defineNuxtPlugin(() => {
+  const Bk = window.Bk // dari <script src="@bkpsdm/ui-kit/script"> atau bundling ESM
+  // Persistensi tema berbasis cookie (opsional, selaras dengan cookie aplikasi)
+  Bk.configure({ themeCookie: 'sidik-theme' })
+  // Panggil sekali setelah mount
+  Bk.init(document)
+  // Setelah setiap navigasi client-side:
+  useRouteWatcher(() => {
+    Bk.init(document) // aman: elemen yang sudah inis tidak diulang
+  })
+})
+```
+
+Atribut `data-theme-cookie="sidik-theme"` pada `<html>` juga bisa dipakai sebagai alternatif `Bk.configure` tanpa JS.
+
+### Persistensi tema berbasis cookie
+
+Tema UI Kit disimpan di `localStorage` (`bkpsdm-theme`) oleh default. Agar selaras dengan aplikasi yang memakai cookie (mis. `sidik-theme`):
+
+```js
+// Opsi 1: configure (satu kali)
+Bk.configure({ themeCookie: 'sidik-theme' })
+Bk.setTheme('dark') // tersimpan di localStorage + cookie sidik-theme
+
+// Opsi 2: per pemanggilan
+Bk.setTheme('dark', { cookie: true, cookieName: 'sidik-theme' })
+
+// Opsi 3: via HTML attr tanpa JS
+// <html data-theme-cookie="sidik-theme">
+// getThemePref() otomatis membaca & menulis cookie tersebut
+```
+
+### API penuh
+
 | API | Keterangan |
 |---|---|
-| `Bk.icon('user')` | HTML SVG ikon |
+| `Bk.icon('user')` | HTML SVG ikon (fallback `info` jika tidak terdaftar) |
 | `Bk.replaceIcons(root)` | Ganti semua `[data-icon]` dalam `root` |
-| `Bk.setTheme('dark' \| 'light' \| 'system')` | Atur tema & simpan (`system` = ikuti OS) |
+| `Bk.init(root?)` | Inisialisasi komponen — **idempotent**, aman dipanggil ulang setelah mount/navigasi SPA |
+| `Bk.animateCounters(root?)` | Animasi angka `[data-counter]` — idempotent (tidak diulang per elemen) |
+| `Bk.setTheme('dark' \| 'light' \| 'system', options?)` | Atur tema & simpan (`system` = ikuti OS). `options` mendukung `{ cookie: true, cookieName?: string }` untuk persistensi berbasis cookie |
 | `Bk.getThemePref()` / `Bk.resolveTheme()` | Baca preferensi / tema teresolusi |
 | `Bk.toggleTheme()` | Toggle terang ↔ gelap |
+| `Bk.configure({ themeCookie?: string })` | Set persistensi tema berbasis cookie (mis. `Bk.configure({ themeCookie: 'sidik-theme' })`) |
 | `Bk.toast({ type, title, message, duration })` | Tampilkan toast |
 | `Bk.openModal('#id')` / `Bk.closeModal(el)` | Buka/tutup modal |
 | `Bk.openDrawer('#id')` / `Bk.closeDrawer(el)` | Buka/tutup drawer |
@@ -490,8 +539,10 @@ Atribut data:
 
 - Prefix `bk-` untuk semua kelas — aman dari bentrok dengan Tailwind/Bootstrap.
 - Warna hanya lewat variabel `--bk-*`; jangan hardcode HEX di komponen.
-- Ikon selalu `<i data-icon="...">` (atau `BkIcon` di Vue).
+- Ikon selalu `<i data-icon="...">` (atau `BkIcon` di Vue). Ikon tidak terdaftar → fallback `info` + warning dev.
 - Teks UI memakai bahasa Indonesia; angka/data memakai `bk-mono` (tabular).
+- Warna semantik: `primary`, `success`, `info`, `warning`, `danger`, `dark`. Alias warisan Vuetify didukung: `error` → `danger`, `grey-darken-4` → `dark` (CSS + `BkBadge`/`BkAlert`).
+- Utility layout: `.bk-items-center`, `.bk-justify-center`, `.bk-text-truncate` (alias `.bk-truncate`), token `--bk-hover`.
 
 ## Struktur Crate Rust (`bkpsdm-ui-kit`)
 
@@ -499,7 +550,7 @@ Crate di `packages/rust` (termasuk workspace di `Cargo.toml` root):
 
 | Modul | Peran |
 |---|---|
-| `icons` | `icon_svg`, `icon_path`, `icon_names`, `ICONS_JSON` — 67 ikon SVG, identik dengan `Helpers::icon()` (PHP) & `icon()` (ESM) |
+| `icons` | `icon_svg`, `icon_path`, `icon_names`, `ICONS_JSON` — 70 ikon SVG, identik dengan `Helpers::icon()` (PHP) & `icon()` (ESM) |
 | `theme` | `ThemePref` + parsing cookie `theme`, `theme_attrs()` untuk `<html>` di `app.html`, `theme_set_cookie()` untuk endpoint `POST /theme/{mode}`, `theme_init_script()` anti-FOUC |
 | `inertia` | `UiKitSharedProps`, `FlashBag`, `FlashMessage`, `BrandConfig`, `asset_links()`, `font_links()` — JSON kontrak `ui_kit` yang dikonsumsi `extractFlash()` & `<BkToastHost>` |
 | `assets` | `UI_KIT_CSS` / `UI_KIT_JS` / `CHARTS_JS` tersemat (feature `embed-assets`) + `VERSION` |

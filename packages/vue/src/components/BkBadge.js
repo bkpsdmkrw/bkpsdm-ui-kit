@@ -1,4 +1,7 @@
 import { defineComponent, h } from 'vue';
+import { normalizeColor, warnUnknownColor } from '../utils.js';
+
+const VALID_TYPES = ['primary', 'success', 'info', 'warning', 'danger', 'cyan', 'lime', 'dark'];
 
 /**
  * BkBadge
@@ -6,6 +9,8 @@ import { defineComponent, h } from 'vue';
  * Slot  : default
  * Contoh: <BkBadge type="success" dot>Aktif</BkBadge>
  *         <BkBadge type="warning" soft>Menunggu</BkBadge>
+ *
+ * Alias warna warisan didukung: `error` → `danger`, `grey-darken-4` → `dark`.
  */
 export default defineComponent({
   name: 'BkBadge',
@@ -16,7 +21,9 @@ export default defineComponent({
   },
   setup(props, { slots, attrs }) {
     return () => {
-      const variant = props.soft ? `bk-badge-soft-${props.type}` : `bk-badge-${props.type}`;
+      const type = normalizeColor(props.type);
+      warnUnknownColor('BkBadge', props.type, VALID_TYPES);
+      const variant = props.soft ? `bk-badge-soft-${type}` : `bk-badge-${type}`;
       return h(
         'span',
         { ...attrs, class: ['bk-badge', variant, attrs.class] },

@@ -22,6 +22,7 @@
     'book':            '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     'award':           '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
     'monitor':         '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+    'file':            '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
     'file-text':       '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
     'file-bar':        '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-4"/><path d="M8 18v-2"/><path d="M16 18v-6"/>',
     'calendar':        '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
@@ -39,8 +40,10 @@
     'settings':        '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     'help':            '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
     'chevron-down':    '<path d="m6 9 6 6 6-6"/>',
+    'chevron-up':      '<path d="m18 15-6-6-6 6"/>',
     'chevron-right':   '<path d="m9 18 6-6-6-6"/>',
     'chevron-left':    '<path d="m15 18-6-6 6-6"/>',
+    'arrow-left':      '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
     'arrow-right':     '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
     'arrow-up-right':  '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
     'trend-up':        '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
@@ -76,12 +79,25 @@
     'folder':          '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>'
   };
 
+  var IS_DEV = true;
+  try {
+    IS_DEV = !(typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'production');
+  } catch (e) { /* noop */ }
+  var warnedIcons = {};
+
   function iconSvg(name, cls) {
-    if (!ICONS[name]) return '';
+    var path = ICONS[name];
+    if (!path) {
+      if (IS_DEV && !warnedIcons[name] && typeof console !== 'undefined' && console.warn) {
+        warnedIcons[name] = true;
+        console.warn('[bkpsdm/ui-kit] Ikon tidak terdaftar: "' + name + '". Menggunakan fallback "info".');
+      }
+      path = ICONS.info;
+    }
     var wrap = document.createElement('span');
     wrap.className = 'bk-icon' + (cls ? ' ' + cls : '');
     wrap.setAttribute('aria-hidden', 'true');
-    wrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
+    wrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
     return wrap.outerHTML;
   }
 
@@ -94,15 +110,43 @@
 
   /* ---------------- 2. TEMA (Terang / Gelap / Ikuti Sistem) ---------------- */
   var THEME_KEY = 'bkpsdm-theme';
+  var THEME_COOKIE_ATTR = 'data-theme-cookie';
+  var themeCookieName = null;
   var systemQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
+  function isThemePref(value) {
+    return value === 'light' || value === 'dark' || value === 'system';
+  }
+  function getThemeCookieName() {
+    if (themeCookieName) return themeCookieName;
+    var attr = document.documentElement.getAttribute(THEME_COOKIE_ATTR);
+    return attr || null;
+  }
+  function readCookie(name) {
+    try {
+      var parts = ('; ' + document.cookie).split('; ' + name + '=');
+      if (parts.length === 2) return decodeURIComponent(parts[1].split(';')[0]);
+    } catch (e) { /* noop */ }
+    return null;
+  }
+  function writeCookie(name, value) {
+    try {
+      document.cookie = encodeURIComponent(name) + '=' + encodeURIComponent(value) +
+        '; Path=/; Max-Age=31536000; SameSite=Lax';
+    } catch (e) { /* noop */ }
+  }
   function getThemePref() {
-    // Prioritas: preferensi dari server (Blade session/cookie) -> localStorage -> sistem
+    // Prioritas: preferensi dari server (Blade session/atribut) -> cookie -> localStorage -> sistem
     var attr = document.documentElement.getAttribute('data-theme-pref');
-    if (attr === 'light' || attr === 'dark' || attr === 'system') return attr;
+    if (isThemePref(attr)) return attr;
+    var cookieName = getThemeCookieName();
+    if (cookieName) {
+      var fromCookie = readCookie(cookieName);
+      if (isThemePref(fromCookie)) return fromCookie;
+    }
     var stored = null;
     try { stored = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode */ }
-    return (stored === 'light' || stored === 'dark' || stored === 'system') ? stored : 'system';
+    return isThemePref(stored) ? stored : 'system';
   }
   function resolveTheme(pref) {
     pref = pref || getThemePref();
@@ -114,12 +158,19 @@
     if (pref === 'light') return 'sun';
     return 'monitor';
   }
-  function applyTheme(pref) {
+  function applyTheme(pref, options) {
+    if (options) {
+      if (options.cookie === true) themeCookieName = options.cookieName || themeCookieName || 'theme';
+      else if (options.cookieName) themeCookieName = options.cookieName;
+      else if (options.cookie === false) themeCookieName = null;
+    }
     pref = pref || getThemePref();
     var resolved = resolveTheme(pref);
     document.documentElement.setAttribute('data-theme', resolved);
     document.documentElement.setAttribute('data-theme-pref', pref);
     try { localStorage.setItem(THEME_KEY, pref); } catch (e) { /* noop */ }
+    var cookieName = getThemeCookieName();
+    if (cookieName) writeCookie(cookieName, pref);
     document.querySelectorAll('[data-theme-icon]').forEach(function (el) {
       el.classList.add('bk-icon');
       el.setAttribute('aria-hidden', 'true');
@@ -131,6 +182,22 @@
     document.dispatchEvent(new CustomEvent('bk:theme', { detail: { pref: pref, theme: resolved } }));
   }
   function toggleTheme() { applyTheme(resolveTheme() === 'dark' ? 'light' : 'dark'); }
+
+  /**
+   * Konfigurasi runtime. Saat ini mendukung persistensi tema berbasis cookie:
+   *   Bk.configure({ themeCookie: 'sidik-theme' })
+   */
+  function configure(options) {
+    if (!options) return;
+    if (options.themeCookie !== undefined) {
+      themeCookieName = options.themeCookie || null;
+      if (options.themeCookie) {
+        document.documentElement.setAttribute(THEME_COOKIE_ATTR, options.themeCookie);
+      } else {
+        document.documentElement.removeAttribute(THEME_COOKIE_ATTR);
+      }
+    }
+  }
 
   applyTheme();
   if (systemQuery && systemQuery.addEventListener) {
@@ -499,6 +566,9 @@
   /* ---------------- 9. COUNTER ANIMASI ---------------- */
   function animateCounters(root) {
     (root || document).querySelectorAll('[data-counter]').forEach(function (el) {
+      // Idempotent: aman dipanggil ulang saat navigasi SPA / re-init
+      if (el._bkCounterDone) return;
+      el._bkCounterDone = true;
       var target = parseFloat(el.getAttribute('data-counter').replace(',', '.'));
       var decimals = (el.getAttribute('data-counter').split('.')[1] || '').length;
       var dur = 900;
@@ -957,6 +1027,7 @@
     init: init,
     replaceIcons: replaceIcons,
     animateCounters: animateCounters,
+    configure: configure,
     getThemePref: getThemePref,
     resolveTheme: resolveTheme,
     setTheme: applyTheme,

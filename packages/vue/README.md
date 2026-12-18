@@ -17,21 +17,22 @@ Props utama:
 
 | Komponen | Props / v-model |
 |---|---|
-| `BkButton` | `type`, `size` (`xs/sm/lg/xl`), `icon`, `href`, `block` |
-| `BkBadge` | `type`, `soft`, `dot` |
-| `BkAlert` | `type`, `title`, `dismissible` · event `close` |
+| `BkButton` | `variant` (alias lama: `type`), `nativeType` (`button/submit/reset`), `size` (`xs/sm/lg/xl`), `icon`, `href`, `block`, `pill`, `iconOnly`, `loading`, `disabled` |
+| `BkBadge` | `type` (mendukung alias `error`→`danger`, `grey-darken-4`→`dark`), `soft`, `dot` |
+| `BkAlert` | `type` (mendukung alias warna warisan), `title`, `dismissible` · event `close` |
 | `BkCard` | `title`, `subtitle`, `footer` · slot `actions` |
-| `BkIcon` | `name` (67 ikon) |
+| `BkIcon` | `name` (70 ikon; nama tidak dikenal → fallback `info` + warning dev) |
 | `BkField` | `label`, `hint`, `error`, `required` |
-| `BkInput` | `v-model`, `type`, `icon`, `password`, `size`, `invalid`, `valid` |
+| `BkInput` | `v-model`, `type`, `icon`, `password`, `size`, `invalid`, `valid` · listener `@input` konsumen dipanggil (bukan ditimpa) |
+| `BkSelect` | `v-model` (mendukung `null`), `options` `[{value,label,disabled?}]`, `placeholder`, `clearable`, `emptyLabel` |
 | `BkSelectSearch` | `v-model`, `options` `[{value,label}]` |
-| `BkCheckbox` | `v-model`, `label`, `color` |
+| `BkCheckbox` | `v-model`, `label`, `color` · `aria-label`/`name`/`id`/`required` diteruskan ke `<input>` |
 | `BkRadio` | `v-model`, `value`, `name`, `label` |
 | `BkSwitch` | `v-model`, `label`, `success` |
 | `BkProgress` | `value`, `color`, `size`, `striped`, `label` |
 | `BkStatCard` | `label`, `value`, `delta`, `deltaUp`, `icon`, `color` |
 | `BkTabs` | `v-model` (key), `tabs` `[{key,label,icon}]`, `pill` |
-| `BkModal` / `BkDrawer` | `v-model` (open), `title`, `size`/`side` |
+| `BkModal` / `BkDrawer` | `v-model` (open), `title`, `size`/`side` · `BkModal`: scroll lock aman saat mount terbuka & modal bertumpuk, focus trap, `aria-labelledby` |
 | `BkAccordion` | `v-model` (array key), `single` |
 | `BkPagination` | `v-model:page`, `pages` |
 | `BkOtp` | `v-model` (kode), `length` · event `complete` |

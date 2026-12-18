@@ -1,9 +1,15 @@
 import { defineComponent, h } from 'vue';
 import { icons } from '@bkpsdm/ui-kit';
+import { isDev } from '../utils.js';
+
+const warned = new Set();
 
 /**
  * BkIcon — ikon SVG dari kamus UI Kit (SSR-safe, tanpa DOM).
  * Pemakaian: <BkIcon name="graduation" /> atau <BkIcon name="plus" class="bk-stat-icon" />
+ *
+ * Nama yang tidak terdaftar akan memakai fallback `info` dan memberi
+ * console.warn pada mode development.
  */
 export default defineComponent({
   name: 'BkIcon',
@@ -12,7 +18,18 @@ export default defineComponent({
   },
   setup(props, { attrs }) {
     return () => {
-      const path = icons[props.name] || '';
+      let path = icons[props.name];
+      if (!path) {
+        if (isDev() && !warned.has(props.name)) {
+          warned.add(props.name);
+          if (typeof console !== 'undefined' && console.warn) {
+            console.warn(
+              `[BkIcon] Ikon tidak terdaftar: "${props.name}". Menggunakan fallback "info".`
+            );
+          }
+        }
+        path = icons.info;
+      }
       return h('span', {
         ...attrs,
         class: ['bk-icon', attrs.class],

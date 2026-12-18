@@ -1,15 +1,72 @@
 import type { DefineComponent, Plugin } from 'vue';
 
 export interface BkIconProps { name: string; }
-export interface BkButtonProps { type?: string; size?: 'xs' | 'sm' | 'lg' | 'xl' | null; icon?: string | null; href?: string | null; block?: boolean; }
-export interface BkBadgeProps { type?: string; soft?: boolean; dot?: boolean; }
-export interface BkAlertProps { type?: 'info' | 'success' | 'warning' | 'danger' | 'primary'; title?: string | null; dismissible?: boolean; }
+export interface BkButtonProps {
+  variant?: string | null;
+  /** Alias lama untuk `variant`; nilai HTML (`button`/`submit`/`reset`) diperlakukan sebagai `nativeType`. */
+  type?: string | null;
+  nativeType?: 'button' | 'submit' | 'reset' | string | null;
+  size?: 'xs' | 'sm' | 'lg' | 'xl' | null;
+  icon?: string | null;
+  href?: string | null;
+  block?: boolean;
+  pill?: boolean;
+  iconOnly?: boolean;
+  loading?: boolean;
+  disabled?: boolean;
+}
+export interface BkBadgeProps {
+  /** Mendukung alias warna warisan: `error` → `danger`, `grey-darken-4` → `dark`. */
+  type?: string;
+  soft?: boolean;
+  dot?: boolean;
+}
+export interface BkAlertProps {
+  /** Mendukung alias warna warisan: `error` → `danger`, `grey-darken-4` → `dark`. */
+  type?: 'info' | 'success' | 'warning' | 'danger' | 'primary' | 'dark' | string;
+  title?: string | null;
+  dismissible?: boolean;
+}
 export interface BkCardProps { title?: string | null; subtitle?: string | null; footer?: string | null; }
 export interface BkFieldProps { label?: string | null; hint?: string | null; error?: string | null; required?: boolean; forId?: string | null; }
-export interface BkInputProps { modelValue?: string | number; type?: string; placeholder?: string | null; icon?: string | null; size?: string | null; invalid?: boolean; valid?: boolean; disabled?: boolean; password?: boolean; }
+/**
+ * BkInput — semua attrs jatuh-ke-bawah diteruskan ke `<input>` (termasuk
+ * listener `@input`). Listener `@input` konsumen digabungkan dengan emit
+ * `update:modelValue` sehingga keduanya tetap dipanggil.
+ */
+export interface BkInputProps {
+  modelValue?: string | number;
+  type?: string;
+  placeholder?: string | null;
+  icon?: string | null;
+  size?: string | null;
+  invalid?: boolean;
+  valid?: boolean;
+  disabled?: boolean;
+  password?: boolean;
+}
 export interface BkTextareaProps { modelValue?: string; placeholder?: string | null; rows?: number | string; invalid?: boolean; valid?: boolean; disabled?: boolean; }
-export interface BkSelectProps { modelValue?: string | number; options?: Array<string | { value: string | number; label: string }> | null; placeholder?: string | null; size?: string | null; disabled?: boolean; }
-export interface BkSelectSearchProps { modelValue?: string | number; options?: Array<{ value: string | number; label: string }>; placeholder?: string; disabled?: boolean; }
+export interface BkSelectOption { value: string | number; label: string; disabled?: boolean; }
+/**
+ * BkSelect — mendukung `modelValue: null`, opsi kosong via `clearable`,
+ * dan opsi `{ value, label, disabled }`.
+ */
+export interface BkSelectProps {
+  modelValue?: string | number | null;
+  options?: Array<string | BkSelectOption> | null;
+  placeholder?: string | null;
+  /** Label opsi kosong saat `clearable` (default: `placeholder` / 'Semua'). */
+  emptyLabel?: string | null;
+  /** Menambahkan opsi kosong yang bisa dipilih untuk me-reset nilai ke `null`. */
+  clearable?: boolean;
+  size?: string | null;
+  disabled?: boolean;
+}
+export interface BkSelectSearchProps { modelValue?: string | number | null; options?: Array<{ value: string | number; label: string }>; placeholder?: string; disabled?: boolean; }
+/**
+ * BkCheckbox — `aria-label`, `name`, `id`, `required` dll. diteruskan ke
+ * elemen `<input>` (bukan `<label>`); `class`/`style` tetap di `<label>`.
+ */
 export interface BkCheckboxProps { modelValue?: boolean; label?: string | null; color?: string | null; disabled?: boolean; }
 export interface BkRadioProps { modelValue?: string | number | boolean | null; value: string | number | boolean; name?: string | null; label?: string | null; disabled?: boolean; }
 export interface BkSwitchProps { modelValue?: boolean; label?: string | null; success?: boolean; disabled?: boolean; }
@@ -28,7 +85,16 @@ export interface BkStepsProps { items?: string[]; active?: number; }
 export interface BkBreadcrumbProps { items?: Array<{ label: string; href?: string }>; home?: boolean; }
 export interface BkTabsProps { modelValue?: string | number | null; tabs?: Array<{ key: string | number; label: string; icon?: string }>; pill?: boolean; }
 export interface BkPaginationProps { page?: number; pages?: number; }
-export interface BkModalProps { modelValue?: boolean; title?: string | null; size?: 'sm' | 'lg' | null; closeOnBackdrop?: boolean; }
+export interface BkModalProps {
+  modelValue?: boolean;
+  title?: string | null;
+  size?: 'sm' | 'lg' | null;
+  closeOnBackdrop?: boolean;
+  /**
+   * Scroll lock diterapkan saat mount (pola `v-if`) dan aman untuk modal
+   * bertumpuk. Fokus di-trap dengan Tab; `aria-labelledby` terhubung ke judul.
+   */
+}
 export interface BkDrawerProps { modelValue?: boolean; title?: string | null; side?: 'left' | 'right'; }
 export interface BkDropdownProps { alignStart?: boolean; }
 export interface BkDropdownItemProps { icon?: string | null; danger?: boolean; }
